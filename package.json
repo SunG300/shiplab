@@ -1,0 +1,16 @@
+{
+  "name": "shiplab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "verify": "npm run check && npm test && npm run build && npm run smoke",
+    "demo:bug": "node scripts/demo.mjs bug",
+    "demo:fix": "node scripts/demo.mjs fix"
+  }
+}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
+import { freeFrom } from '../src/shipping.mjs';
+const html = readFileSync('dist/index.html', 'utf8');
+assert.match(html, /<title>ShipLab/);
+assert.doesNotMatch(html, /@@[A-Z]+@@/);
+assert.ok(html.includes('const freeFrom = ' + freeFrom + ';'));
+const yaml = readFileSync('.github/workflows/pipeline.yml', 'utf8');
+assert.ok(html.includes(JSON.stringify(yaml).replaceAll('<', '\\u003c')));
+if (process.env.GITHUB_SHA) assert.ok(html.includes(process.env.GITHUB_SHA.slice(0, 7)));
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new Script(script);
+console.log('Smoke check passed for the packaged page, shipping policy, workflow and script syntax.');

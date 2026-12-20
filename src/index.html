@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShipLab · GitHub Actions pipeline</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
+        <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
+        <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
+      </svg>ShipLab
+    </div>
+    <nav aria-label="Main">
+      <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
+      <button data-view="workflow"><i data-icon="code"></i>Workflow YAML</button>
+      <button data-view="guide"><i data-icon="book"></i>Walkthrough</button>
+    </nav>
+    <button class="outline store-link" data-view="store"><i data-icon="shop"></i>View store</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="pipeline">
+    <div class="heading">
+      <div>
+        <div class="title"><h1>GitHub Actions pipeline</h1><span class="badge">Simulation</span></div>
+        <p>Follow a free shipping update from pull request to production.</p>
+      </div>
+      <div class="controls">
+        <button class="outline" id="replay"><i data-icon="replay"></i>Replay run</button>
+        <button class="primary" id="next"></button>
+      </div>
+    </div>
+    <div class="panel graph">
+      <div class="scenarios">
+        <div id="cases" role="group" aria-label="Scenario">
+          <button data-case="0"><b>1</b>Broken PR</button>
+          <button data-case="1"><b>2</b>Fixed PR</button>
+          <button data-case="2"><b>3</b>Merged to main</button>
+        </div>
+        <span class="branch"><i data-icon="branch"></i><span id="ref"></span></span>
+      </div>
+      <div class="canvas">
+        <div class="network">
+          <div class="group event">Trigger</div>
+          <div class="group ci">Continuous integration</div>
+          <div class="group cd">Deployment</div>
+          <svg id="wires" aria-hidden="true"></svg>
+          <div id="nodes"></div>
+        </div>
+      </div>
+      <div id="result" role="status"></div>
+    </div>
+    <div class="lower">
+      <section class="terminal">
+        <div class="termbar"><i data-icon="term"></i><h2 id="logtitle"></h2><span>Simulated log</span></div>
+        <pre id="log"></pre>
+        <div class="explain" id="explain"></div>
+      </section>
+      <section class="panel preview" id="preview"></section>
+    </div>
+  </section>
+  <section id="workflow" hidden>
+    <div class="heading"><div><h1>Workflow YAML</h1><p>The actual file packaged with this build. Choose a job to find its definition.</p></div></div>
+    <div class="lower codeview">
+      <div class="terminal">
+        <div class="termbar"><i data-icon="code"></i><strong>.github/workflows/pipeline.yml</strong></div>
+        <pre id="yaml" tabindex="0" aria-label="Workflow source"></pre>
+      </div>
+      <div id="annotations" class="panel"></div>
+    </div>
+  </section>
+  <section id="guide" hidden>
+    <div class="heading"><div><h1>Walkthrough</h1><p>Use the simulation offline, then repeat the same experiment in your GitHub repository.</p></div></div>
+    <div class="panel article">
+      <h2>What changes for a customer?</h2>
+      <p>The store initially offers free shipping from $75. The team wants to lower the minimum to $50. Shipping below the minimum costs $5.99. The most useful test is a cart worth exactly $50.</p>
+      <h2>1 &nbsp; Open a pull request</h2>
+      <p>A pull request (PR) proposes a change before merging it. Select <strong>Broken PR</strong> and replay the run. The condition <code>subtotal &gt; threshold</code> is valid JavaScript, so the syntax check passes. The unit test finds a $5.99 fee where it expects $0.00. Select each job to see why later jobs skip.</p>
+      <h2>2 &nbsp; Fix the comparison</h2>
+      <p>Choose <strong>Fix &amp; push</strong>. The new commit uses <code>&gt;=</code>. Both checks must pass before the build starts. This feedback on every change is continuous integration (CI). The PR can build the site, but only main can publish it.</p>
+      <h2>3 &nbsp; Merge and deploy</h2>
+      <p>Choose <strong>Merge to main</strong>. A push to main starts a fresh run. The build uploads the packaged site as an artifact. The deploy job publishes that artifact to GitHub Pages. With no approval gate this is continuous deployment (CD). A required reviewer on the deployment environment would add a manual release decision.</p>
+      <h2>4 &nbsp; Run it for real</h2>
+      <p>Follow the README in the project ZIP. Run <code>npm run demo:bug</code> on a fresh branch, commit and open a PR. Push the <code>npm run demo:fix</code> change on the same branch, then merge. In the published site, use <strong>View store</strong> to check the build ID and the actual rate. The simulation never contacts GitHub or changes your store.</p>
+      <button class="primary" data-view="pipeline">Back to pipeline <i data-icon="arrow"></i></button>
+    </div>
+  </section>
+  <section id="store" hidden>
+    <div class="heading"><div><h1>Store checkout</h1><p>This page uses the shipping rule in the built application. The simulator cannot change it.</p></div></div>
+    <div class="lower">
+      <div class="panel preview" id="shop"></div>
+      <div class="panel article">
+        <h2>Verify the release</h2>
+        <p>Build ID &nbsp;<code>@@VERSION@@</code></p>
+        <p id="policy"></p>
+        <p>Try $49.99, $50.00 and $50.01. In the initial release all three cost $5.99 to ship. After the real merge, the last two ship free.</p>
+        <button class="outline" data-view="pipeline">Back to simulation</button>
+      </div>
+    </div>
+  </section>
+  <footer>ShipLab <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+</main>
+<script>
+'use strict';
+@@SHIPPING@@
+const workflowText = @@YAML@@;
+@@APP@@
+</script>
+</body>
+</html>
