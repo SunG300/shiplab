@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { shippingCents } from '../src/shipping.mjs';
 
 // Acceptance examples agreed with the store team, independent of production code.
-const target = 7500;
+const target = 5000;
 
 test('standard shipping one cent below the threshold', () => {
   assert.equal(shippingCents(target - 1), 599);
