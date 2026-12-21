@@ -5,6 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ShipLab · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
+  <style>
+    /* The release banner has its own styles so the simulator stays unchanged. */
+    .release-banner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px 26px;
+      margin-top: 26px;
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(112deg, #112441, #143c55);
+      box-shadow: 0 3px 8px #13224612;
+    }
+    .release-banner .release-icon {
+      flex: none;
+      width: 46px;
+      height: 46px;
+      padding: 10px;
+      border-radius: 13px;
+      color: #88f1cf;
+      background: #215261;
+    }
+    .release-banner .release-label {
+      display: block;
+      color: #88f1cf;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .release-banner h2 {
+      margin: 4px 0;
+      color: #fff;
+      font-size: clamp(19px, 2.1vw, 24px);
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+    }
+    .release-banner p { color: #d0e3f5; font-size: 14px; }
+    .release-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+    }
+    .release-links a {
+      color: #fff;
+      text-underline-offset: 4px;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .release-links .release-build {
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: #defaf0;
+      color: #0b5143;
+      font: 600 14px var(--mono);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .release-links a:hover { text-decoration: underline; }
+    .release-links a:focus-visible { outline: 3px solid #88f1cf; outline-offset: 4px; }
+    @media (max-width: 920px) {
+      .release-banner { flex-wrap: wrap; padding: 19px; gap: 14px; }
+      .release-banner .release-copy { flex: 1 1 70%; }
+      .release-links { width: 100%; padding-left: 60px; }
+    }
+    @media (max-width: 540px) {
+      .release-banner { margin-top: 16px; padding: 18px 16px; }
+      .release-banner .release-icon { display: none; }
+      .release-links { padding-left: 0; }
+    }
+  </style>
 </head>
 <body>
 <header>
@@ -24,6 +98,25 @@
   </div>
 </header>
 <main class="wrap">
+  <!-- Keep this outside the simulator tabs so the real build stays visible. -->
+  <aside class="release-banner" aria-labelledby="release-title">
+    <svg class="release-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
+    </svg>
+    <div class="release-copy">
+      <span class="release-label" id="release-label">Local preview</span>
+      <!-- Change this headline on your next feature branch to demonstrate a release. -->
+      <h2 id="release-title">See the commit behind this ShipLab release</h2>
+      <p id="release-description">After deployment, the build ID links to the code on GitHub.</p>
+    </div>
+    <div class="release-links">
+      <a class="release-build" id="release-build">Build @@VERSION@@</a>
+      <a href="https://github.com/SunG300/shiplab/actions" target="_blank" rel="noopener noreferrer">
+        GitHub Actions <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </aside>
   <section id="pipeline">
     <div class="heading">
       <div>
@@ -107,6 +200,21 @@
 </main>
 <script>
 'use strict';
+// The build script supplies the short commit ID. The simulator cannot change it.
+(() => {
+  const version = '@@VERSION@@';
+  const published = location.hostname === 'sung300.github.io' &&
+    location.pathname.startsWith('/shiplab/') && /^[a-f0-9]{7}$/i.test(version);
+  if (!published) return;
+
+  document.getElementById('release-label').textContent = 'Live on GitHub Pages · main';
+  document.getElementById('release-description').textContent =
+    'GitHub Actions tested, built and published this page. Select the build ID to see the code.';
+  const buildLink = document.getElementById('release-build');
+  buildLink.href = 'https://github.com/SunG300/shiplab/commit/' + version;
+  buildLink.target = '_blank';
+  buildLink.rel = 'noopener noreferrer';
+})();
 @@SHIPPING@@
 const workflowText = @@YAML@@;
 @@APP@@
