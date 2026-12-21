@@ -5,5 +5,5 @@ export function shippingCents(subtotal, threshold = freeFrom) {
   if (!Number.isSafeInteger(subtotal) || subtotal < 0) {
     throw new RangeError('Use non-negative whole cents');
   }
-  return subtotal > threshold ? 0 : 599;
+  return subtotal >= threshold ? 0 : 599;
 }
