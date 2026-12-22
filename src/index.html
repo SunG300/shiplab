@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab v3.0.0 · GitHub Actions pipeline</title>
+  <title>ShipLab v3.1.0 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
     /* Current version. The shipping simulation never changes this banner. */
@@ -160,6 +160,11 @@
       .cart-compare > div { padding: 12px; }
       .cart-compare .savings { grid-column: 1 / -1; }
     }
+    .tag-reader { padding: 17px 20px; margin-top: 12px; display: flex; gap: 12px 35px; align-items:center;flex-wrap:wrap; }
+    .tag-reader small { display:block; font-weight: 700; color:#50647e; font-size:11px; letter-spacing:1px; }
+    .tag-reader strong { font: 700 16px var(--mono); overflow-wrap:anywhere; }
+    .tag-reader button { margin-left:auto; }
+    .tag-reader p { flex-basis:100%; font-size:14px; }
   </style>
 </head>
 <body>
@@ -169,7 +174,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab <span class="brand-version">v3.0.0</span>
+      </svg>ShipLab <span class="brand-version">v3.1.0</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -181,12 +186,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title" data-release="v3.0.0">
-    <div class="release-mark"><small>Series</small><strong>v3</strong><b class="full-release">v3.0.0</b></div>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v3.1.0">
+    <div class="release-mark"><small>Series</small><strong>v3</strong><b class="full-release">v3.1.0</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <h2 id="release-title">Compare your savings</h2>
-      <p id="release-description">See how adding one cent to a $49.99 cart saves $5.98 on the final total.</p>
+      <h2 id="release-title">Follow the v3 tag</h2>
+      <p id="release-description">Check where the Git tag points and compare it with the build above the checkout.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -194,6 +199,12 @@
         GitHub Actions <span aria-hidden="true">↗</span>
       </a>
     </div>
+  </aside>
+  <aside class="panel tag-reader" aria-label="Compare the website and Git tag">
+    <div><small>WEBSITE BUILD</small><strong>v3.1.0 · @@VERSION@@</strong></div>
+    <div><small>GITHUB TAG</small><strong id="tag-sha">v3 · unchecked</strong></div>
+    <button class="primary" id="check-tag">Check v3</button>
+    <p id="tag-result" role="status">Read the current tag from GitHub without reloading this build.</p>
   </aside>
   <div class="panel cart-compare" role="group" aria-label="Compare real shipping totals">
     <div>
@@ -301,7 +312,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab v3.0.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v3.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -373,6 +384,46 @@ function renderOrder(prefix, cents) {
 const savings = renderOrder('below', freeFrom - 1) - renderOrder('at', freeFrom);
 document.getElementById('net-saving').textContent = savings > 0
   ? 'You save ' + money(savings) : 'No savings';
+// A manual, public, read-only lookup. Never put a GitHub credential in a static site.
+const lookup = document.getElementById('check-tag');
+lookup.onclick = async () => {
+  const field = document.getElementById('tag-sha');
+  const message = document.getElementById('tag-result');
+  const deployed = '@@VERSION@@';
+  lookup.disabled = true;
+  field.textContent = 'v3 · checking…';
+  message.textContent = 'Reading the public tag…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch('https://api.github.com/repos/SunG300/shiplab/git/ref/tags/v3', {
+      cache: 'no-store', credentials: 'omit', signal: controller.signal
+    });
+    if (response.status === 404) {
+      field.textContent = 'v3 · unavailable';
+      message.textContent = 'Public tag not found. Finish the v3.1.1 release, then try again.';
+      return;
+    }
+    if (!response.ok) throw new Error('Lookup unavailable');
+    const data = await response.json();
+    if (data.object?.type !== 'commit' || !/^[a-f0-9]{40}$/i.test(data.object.sha)) {
+      throw new Error('Expected a lightweight tag');
+    }
+    const short = data.object.sha.slice(0, 7);
+    field.textContent = 'v3 · ' + short;
+    message.textContent = location.hostname !== 'sung300.github.io'
+      ? 'This is a local preview. Compare the tag with the public site.'
+      : short === deployed
+        ? 'The v3 tag matches this deployed commit.'
+        : 'The v3 tag points to a different commit. This website build is unchanged.';
+  } catch {
+    field.textContent = 'v3 · unavailable';
+    message.textContent = 'Cannot read the public lightweight tag. Check git ls-remote origin refs/tags/v3 in Terminal.';
+  } finally {
+    clearTimeout(timeout);
+    lookup.disabled = false;
+  }
+};
 </script>
 </body>
 </html>
