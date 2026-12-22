@@ -3,52 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab · GitHub Actions pipeline</title>
+  <title>ShipLab v1.1.0 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
-    /* The release banner has its own styles so the simulator stays unchanged. */
+    /* Current version. The shipping simulation never changes this banner. */
+    :root {
+      --version-color: #67edc0;
+      --version-deep: #084c42;
+    }
+    .brand .brand-version {
+      padding: 3px 9px;
+      background: var(--version-color);
+      color: #102039;
+      border-radius: 7px;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
     .release-banner {
-      display: flex;
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: clamp(160px, 17vw, 206px) 1fr auto;
       align-items: center;
-      gap: 18px;
-      padding: 22px 26px;
-      margin-top: 26px;
-      border-radius: 16px;
+      background: linear-gradient(105deg, var(--version-deep), #102039);
       color: #fff;
-      background: linear-gradient(112deg, #112441, #143c55);
+      border-radius: 16px;
+      overflow: hidden;
       box-shadow: 0 3px 8px #13224612;
     }
-    .release-banner .release-icon {
-      flex: none;
-      width: 46px;
-      height: 46px;
-      padding: 10px;
-      border-radius: 13px;
-      color: #88f1cf;
-      background: #215261;
-    }
-    .release-banner .release-label {
-      display: block;
-      color: #88f1cf;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-    .release-banner h2 {
-      margin: 4px 0;
-      color: #fff;
-      font-size: clamp(19px, 2.1vw, 24px);
-      line-height: 1.25;
-      letter-spacing: -0.5px;
-    }
-    .release-banner p { color: #d0e3f5; font-size: 14px; }
-    .release-links {
-      margin-left: auto;
+    .release-mark {
+      background: var(--version-color);
+      color: #0c2138;
       display: flex;
+      align-self: stretch;
+      flex-direction: column;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px 18px;
+      justify-content: center;
+      gap: 5px;
+      padding: 20px 0 22px;
+      text-align: center;
+    }
+    .release-mark small, .release-label {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+    }
+    .release-mark strong {
+      font: 900 clamp(84px, 8vw, 104px)/.93 system-ui, sans-serif;
+      letter-spacing: -.07em;
+      padding-right: .07em;
+    }
+    .full-release { margin-top: 4px; font: 700 17px var(--mono); letter-spacing: -.4px; }
+    @media(max-width: 430px) {
+      .brand .brand-version { display:none; }
+      .full-release { font-size: 14px; }
+    }
+    .release-copy { padding: 22px clamp(16px, 2.4vw, 32px); }
+    .release-label { color: var(--version-color); }
+    .release-banner h2 {
+      margin: 5px 0 7px;
+      font-size: clamp(22px, 2.1vw, 29px);
+      line-height: 1.15;
+      letter-spacing: -.65px;
+    }
+    .release-banner p { color: #dfebfb; font-size: 15px; line-height: 1.45; }
+    .release-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      padding: 18px 26px 18px 0;
     }
     .release-links a {
       color: #fff;
@@ -58,25 +84,45 @@
       white-space: nowrap;
     }
     .release-links .release-build {
-      padding: 9px 13px;
-      border-radius: 8px;
-      background: #defaf0;
-      color: #0b5143;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #102039;
       font: 600 14px var(--mono);
       text-decoration: none;
-      white-space: nowrap;
     }
-    .release-links a:hover { text-decoration: underline; }
-    .release-links a:focus-visible { outline: 3px solid #88f1cf; outline-offset: 4px; }
-    @media (max-width: 920px) {
-      .release-banner { flex-wrap: wrap; padding: 19px; gap: 14px; }
-      .release-banner .release-copy { flex: 1 1 70%; }
-      .release-links { width: 100%; padding-left: 60px; }
+    .release-links a[href]:hover { text-decoration: underline; }
+    .release-links a:focus-visible { outline: 3px solid var(--version-color); outline-offset: 4px; }
+    @media (max-width: 890px) {
+      .release-banner { grid-template-columns: 150px 1fr; }
+      .release-mark { grid-row: 1 / 3; }
+      .release-copy { padding: 18px 20px 12px; }
+      .release-links { flex-direction: row; padding: 0 20px 18px; gap: 16px; flex-wrap: wrap; }
+      .bar { gap: 14px; }
+      nav { gap: 12px; }
     }
-    @media (max-width: 540px) {
-      .release-banner { margin-top: 16px; padding: 18px 16px; }
-      .release-banner .release-icon { display: none; }
-      .release-links { padding-left: 0; }
+    @media (max-width: 610px) {
+      .release-banner { margin-top: 16px; grid-template-columns: 105px 1fr; }
+      .release-mark { grid-row: 1; }
+      .release-mark strong { font-size: 60px; }
+      .release-mark small { font-size: 10px; letter-spacing: 1px; }
+      .release-label { font-size: 10px; letter-spacing: .9px; }
+      .release-copy { padding: 15px; }
+      .release-banner h2 { font-size: 20px; }
+      .release-banner p { font-size: 13px; }
+      .release-links {
+        grid-column: 1 / -1;
+        padding: 12px;
+        gap: 10px;
+        justify-content: space-between;
+        border-top: 1px solid #ffffff26;
+      }
+      .release-links .release-build, .release-links a { font-size: 12px; }
+      .release-links .release-build { padding: 8px; }
+      .bar { gap: 5px; }
+      .brand { gap: 6px; font-size: 20px; }
+      .brand .brand-version { font-size: 14px; padding: 3px 6px; }
+      .store-link { padding: 0 9px; }
     }
   </style>
 </head>
@@ -87,7 +133,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab
+      </svg>ShipLab <span class="brand-version">v1.1.0</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -99,16 +145,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title">
-    <svg class="release-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
-    </svg>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v1.1.0">
+    <div class="release-mark"><small>Series</small><strong>v1</strong><b class="full-release">v1.1.0</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <!-- Change this headline on your next feature branch to demonstrate a release. -->
-      <h2 id="release-title">See the commit behind this ShipLab release</h2>
-      <p id="release-description">After deployment, the build ID links to the code on GitHub.</p>
+      <h2 id="release-title">Release tracking</h2>
+      <p id="release-description">The version shows which release you’re viewing. The build ID identifies its code.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -196,7 +238,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v1.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -208,8 +250,6 @@
   if (!published) return;
 
   document.getElementById('release-label').textContent = 'Live on GitHub Pages · main';
-  document.getElementById('release-description').textContent =
-    'GitHub Actions tested, built and published this page. Select the build ID to see the code.';
   const buildLink = document.getElementById('release-build');
   buildLink.href = 'https://github.com/SunG300/shiplab/commit/' + version;
   buildLink.target = '_blank';
