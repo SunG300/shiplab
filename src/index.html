@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab v1.1.0 · GitHub Actions pipeline</title>
+  <title>ShipLab v2.0.0 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
     /* Current version. The shipping simulation never changes this banner. */
     :root {
-      --version-color: #67edc0;
-      --version-deep: #084c42;
+      --version-color: #88caff;
+      --version-deep: #133f8b;
     }
     .brand .brand-version {
       padding: 3px 9px;
@@ -124,6 +124,26 @@
       .brand .brand-version { font-size: 14px; padding: 3px 6px; }
       .store-link { padding: 0 9px; }
     }
+    .cart-samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 15px 20px;
+      margin-top: 12px;
+    }
+    .cart-samples strong { margin-right: auto; }
+    .cart-samples button { padding: 8px 14px; min-height: 40px; }
+    .cart-samples button[aria-pressed="true"] {
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    @media (max-width: 560px) {
+      .cart-samples { gap: 6px; padding: 14px; }
+      .cart-samples strong { width: 100%; margin-bottom: 6px; }
+      .cart-samples button { flex: 1; padding: 8px 6px; }
+    }
   </style>
 </head>
 <body>
@@ -133,7 +153,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab <span class="brand-version">v1.1.0</span>
+      </svg>ShipLab <span class="brand-version">v2.0.0</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -145,12 +165,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title" data-release="v1.1.0">
-    <div class="release-mark"><small>Series</small><strong>v1</strong><b class="full-release">v1.1.0</b></div>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v2.0.0">
+    <div class="release-mark"><small>Series</small><strong>v2</strong><b class="full-release">v2.0.0</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <h2 id="release-title">Release tracking</h2>
-      <p id="release-description">The version shows which release you’re viewing. The build ID identifies its code.</p>
+      <h2 id="release-title">One-click checkout examples</h2>
+      <p id="release-description">Choose a subtotal to test shipping just below, at or above the free shipping threshold.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -159,6 +179,12 @@
       </a>
     </div>
   </aside>
+  <div class="panel cart-samples" role="group" aria-label="Try a cart subtotal">
+    <strong>Try a cart subtotal</strong>
+    <button class="outline" id="cart-below"></button>
+    <button class="outline" id="cart-at"></button>
+    <button class="outline" id="cart-above"></button>
+  </div>
   <section id="pipeline">
     <div class="heading">
       <div>
@@ -238,7 +264,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab v1.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v2.0.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -258,6 +284,32 @@
 @@SHIPPING@@
 const workflowText = @@YAML@@;
 @@APP@@
+
+// These examples exercise the real checkout, independent of the simulated PR.
+const cartField = document.querySelector('#shop input');
+const samples = [
+  ['cart-below', freeFrom - 1],
+  ['cart-at', freeFrom],
+  ['cart-above', freeFrom + 1]
+];
+function selectCartSample() {
+  const current = Math.round(cartField.valueAsNumber * 100);
+  for (const [id, cents] of samples) {
+    document.getElementById(id).setAttribute('aria-pressed',
+      cartField.validity.valid && current === cents);
+  }
+}
+for (const [id, cents] of samples) {
+  const button = document.getElementById(id);
+  button.textContent = money(cents);
+  button.onclick = () => {
+    cartField.value = (cents / 100).toFixed(2);
+    updateQuote('shop');
+    selectCartSample();
+    view('store');
+  };
+}
+cartField.addEventListener('input', selectCartSample);
 </script>
 </body>
 </html>
