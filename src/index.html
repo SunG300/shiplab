@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab v2.0.0 · GitHub Actions pipeline</title>
+  <title>ShipLab v2.1.0 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
     /* Current version. The shipping simulation never changes this banner. */
@@ -153,7 +153,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab <span class="brand-version">v2.0.0</span>
+      </svg>ShipLab <span class="brand-version">v2.1.0</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -165,12 +165,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title" data-release="v2.0.0">
-    <div class="release-mark"><small>Series</small><strong>v2</strong><b class="full-release">v2.0.0</b></div>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v2.1.0">
+    <div class="release-mark"><small>Series</small><strong>v2</strong><b class="full-release">v2.1.0</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <h2 id="release-title">One-click checkout examples</h2>
-      <p id="release-description">Choose a subtotal to test shipping just below, at or above the free shipping threshold.</p>
+      <h2 id="release-title">Track free shipping</h2>
+      <p id="release-description">Choose a subtotal or edit your cart to see how much more you need for free shipping.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -185,6 +185,10 @@
     <button class="outline" id="cart-at"></button>
     <button class="outline" id="cart-above"></button>
   </div>
+  <aside class="panel" style="margin-top:12px;padding:15px 20px" aria-label="Shipping status">
+    <strong>Free shipping tracker</strong>
+    <p id="shipping-status" role="status"></p>
+  </aside>
   <section id="pipeline">
     <div class="heading">
       <div>
@@ -264,7 +268,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab v2.0.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v2.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -306,10 +310,24 @@ for (const [id, cents] of samples) {
     cartField.value = (cents / 100).toFixed(2);
     updateQuote('shop');
     selectCartSample();
+    showShippingStatus();
     view('store');
   };
 }
 cartField.addEventListener('input', selectCartSample);
+function showShippingStatus() {
+  const cents = Math.round(cartField.valueAsNumber * 100);
+  const status = document.getElementById('shipping-status');
+  if (!cartField.validity.valid || !Number.isSafeInteger(cents) || cents < 0) {
+    status.textContent = 'Enter a valid cart amount in View store.';
+    return;
+  }
+  status.textContent = 'Cart ' + money(cents) + ' · ' + (cents < freeFrom
+    ? 'Add ' + money(freeFrom - cents) + ' to qualify for free shipping.'
+    : 'You qualify for free shipping.');
+}
+cartField.addEventListener('input', showShippingStatus);
+showShippingStatus();
 </script>
 </body>
 </html>
