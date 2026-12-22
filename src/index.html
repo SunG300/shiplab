@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab v2.1.0 · GitHub Actions pipeline</title>
+  <title>ShipLab v3.0.0 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
     /* Current version. The shipping simulation never changes this banner. */
     :root {
-      --version-color: #88caff;
-      --version-deep: #133f8b;
+      --version-color: #ffd060;
+      --version-deep: #65421b;
     }
     .brand .brand-version {
       padding: 3px 9px;
@@ -144,6 +144,22 @@
       .cart-samples strong { width: 100%; margin-bottom: 6px; }
       .cart-samples button { flex: 1; padding: 8px 6px; }
     }
+    .cart-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      margin-top: 12px;
+    }
+    .cart-compare > div { padding: 16px 20px; }
+    .cart-compare > div + div { border-left: 1px solid var(--line); }
+    .cart-compare p { font-size: 14px; }
+    .cart-compare strong { display: block; font-size: 22px; margin: 3px 0; }
+    .cart-compare .savings { background: #e4f7ef; color: #085e46; }
+    .cart-compare .savings p { color: #115944; }
+    @media (max-width: 720px) {
+      .cart-compare { grid-template-columns: 1fr 1fr; }
+      .cart-compare > div { padding: 12px; }
+      .cart-compare .savings { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -153,7 +169,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab <span class="brand-version">v2.1.0</span>
+      </svg>ShipLab <span class="brand-version">v3.0.0</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -165,12 +181,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title" data-release="v2.1.0">
-    <div class="release-mark"><small>Series</small><strong>v2</strong><b class="full-release">v2.1.0</b></div>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v3.0.0">
+    <div class="release-mark"><small>Series</small><strong>v3</strong><b class="full-release">v3.0.0</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <h2 id="release-title">Track free shipping</h2>
-      <p id="release-description">Choose a subtotal or edit your cart to see how much more you need for free shipping.</p>
+      <h2 id="release-title">Compare your savings</h2>
+      <p id="release-description">See how adding one cent to a $49.99 cart saves $5.98 on the final total.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -179,6 +195,23 @@
       </a>
     </div>
   </aside>
+  <div class="panel cart-compare" role="group" aria-label="Compare real shipping totals">
+    <div>
+      <p id="below-subtotal"></p>
+      <strong id="below-total"></strong>
+      <p id="below-fee"></p>
+    </div>
+    <div>
+      <p id="at-subtotal"></p>
+      <strong id="at-total"></strong>
+      <p id="at-fee"></p>
+    </div>
+    <div class="savings">
+      <p>Difference in order totals</p>
+      <strong id="net-saving"></strong>
+      <p>One extra cent qualifies the cart for free shipping.</p>
+    </div>
+  </div>
   <div class="panel cart-samples" role="group" aria-label="Try a cart subtotal">
     <strong>Try a cart subtotal</strong>
     <button class="outline" id="cart-below"></button>
@@ -268,7 +301,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab v2.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v3.0.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -328,6 +361,18 @@ function showShippingStatus() {
 }
 cartField.addEventListener('input', showShippingStatus);
 showShippingStatus();
+
+// Calculate the difference from the shipping policy instead of hardcoding a discount.
+function renderOrder(prefix, cents) {
+  const fee = shippingCents(cents);
+  document.getElementById(prefix + '-subtotal').textContent = money(cents) + ' cart';
+  document.getElementById(prefix + '-total').textContent = money(cents + fee) + ' total';
+  document.getElementById(prefix + '-fee').textContent = fee ? money(fee) + ' shipping' : 'Free shipping';
+  return cents + fee;
+}
+const savings = renderOrder('below', freeFrom - 1) - renderOrder('at', freeFrom);
+document.getElementById('net-saving').textContent = savings > 0
+  ? 'You save ' + money(savings) : 'No savings';
 </script>
 </body>
 </html>
