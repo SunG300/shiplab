@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipLab v3.1.0 · GitHub Actions pipeline</title>
+  <title>ShipLab v3.1.1 · GitHub Actions pipeline</title>
   <style>@@CSS@@</style>
   <style>
     /* Current version. The shipping simulation never changes this banner. */
@@ -174,7 +174,7 @@
       <svg width="34" height="36" viewBox="0 0 34 36" fill="#315dee" aria-hidden="true">
         <path d="M17 0 33 9 17 18 1 9Z"/><path d="M1 12 15.6 20.3V36L1 27.5Z" fill="#163ba7"/>
         <path d="M33 12 18.4 20.3V36L33 27.5Z"/><path d="m9 4.5 16 9v7" stroke="white" stroke-width="2.5" fill="none"/>
-      </svg>ShipLab <span class="brand-version">v3.1.0</span>
+      </svg>ShipLab <span class="brand-version">v3.1.1</span>
     </div>
     <nav aria-label="Main">
       <button data-view="pipeline"><i data-icon="flow"></i>Pipeline</button>
@@ -186,12 +186,12 @@
 </header>
 <main class="wrap">
   <!-- Keep this outside the simulator tabs so the real build stays visible. -->
-  <aside class="release-banner" aria-labelledby="release-title" data-release="v3.1.0">
-    <div class="release-mark"><small>Series</small><strong>v3</strong><b class="full-release">v3.1.0</b></div>
+  <aside class="release-banner" aria-labelledby="release-title" data-release="v3.1.1">
+    <div class="release-mark"><small>Series</small><strong>v3</strong><b class="full-release">v3.1.1</b></div>
     <div class="release-copy">
       <span class="release-label" id="release-label">Local preview</span>
-      <h2 id="release-title">Follow the v3 tag</h2>
-      <p id="release-description">Check where the Git tag points and compare it with the build above the checkout.</p>
+      <h2 id="release-title">Check the latest v3 target</h2>
+      <p id="release-description">Returning from Terminal? Check v3 again to see whether the tag moved.</p>
     </div>
     <div class="release-links">
       <a class="release-build" id="release-build">Build @@VERSION@@</a>
@@ -201,7 +201,7 @@
     </div>
   </aside>
   <aside class="panel tag-reader" aria-label="Compare the website and Git tag">
-    <div><small>WEBSITE BUILD</small><strong>v3.1.0 · @@VERSION@@</strong></div>
+    <div><small>WEBSITE BUILD</small><strong>v3.1.1 · @@VERSION@@</strong></div>
     <div><small>GITHUB TAG</small><strong id="tag-sha">v3 · unchecked</strong></div>
     <button class="primary" id="check-tag">Check v3</button>
     <p id="tag-result" role="status">Read the current tag from GitHub without reloading this build.</p>
@@ -312,7 +312,7 @@
       </div>
     </div>
   </section>
-  <footer>ShipLab v3.1.0 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
+  <footer>ShipLab v3.1.1 <span>·</span> Build @@VERSION@@ <span>·</span> <button data-view="guide">How to run this demo</button></footer>
 </main>
 <script>
 'use strict';
@@ -424,6 +424,15 @@ lookup.onclick = async () => {
     lookup.disabled = false;
   }
 };
+// A previous result can go stale when the presenter switches to Terminal.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !lookup.disabled &&
+      document.getElementById('tag-sha').textContent !== 'v3 · unchecked') {
+    document.getElementById('tag-sha').textContent = 'v3 · recheck';
+    document.getElementById('tag-result').textContent =
+      'The tag may have moved while you were away. Select Check v3 to refresh.';
+  }
+});
 </script>
 </body>
 </html>
